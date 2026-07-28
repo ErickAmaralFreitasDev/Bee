@@ -3,10 +3,15 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:Bee"
+        xmlns:local="clr-namespace:Beehive"
         mc:Ignorable="d"
         Title="Beehive Management System" Height="325" Width="625">
-    <Grid>
+    <Window.Resources>
+        <local:Queen x:Key="queen"/>
+    </Window.Resources>
+    <Grid
+        DataContext="{StaticResource queen}"
+    >
         <Grid.ColumnDefinitions>
             <ColumnDefinition/>
             <ColumnDefinition/>
@@ -71,6 +76,7 @@
         />
 
         <TextBox
+            Text="{Binding StatusReport, Mode=OneWay}"
             x:Name="statusReport"
             IsReadOnly="True"
             Grid.Row="1"

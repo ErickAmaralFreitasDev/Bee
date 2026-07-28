@@ -22,12 +22,12 @@ namespace Beehive
     /// </summary>
     public partial class MainWindow : Window
     {
-        private Queen queen = new Queen();
+        private Queen queen;
         private DispatcherTimer timer = new DispatcherTimer();
         public MainWindow()
         {
             InitializeComponent();
-            statusReport.Text = queen.StatusReport;
+            queen = Resources["queen"] as Queen;
             timer.Tick += Timer_Tick;
             timer.Interval = TimeSpan.FromSeconds(6);
             timer.Start();
@@ -54,7 +54,7 @@ namespace Beehive
         private void WorkShift_Click(object sender, RoutedEventArgs e)
         {
             queen.WorkTheNextShift();
-            statusReport.Text = queen.StatusReport;
+
         }
     }
 }

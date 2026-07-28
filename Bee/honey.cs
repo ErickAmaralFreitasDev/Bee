@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.ComponentModel;
 
 namespace Beehive
 {
@@ -59,10 +60,17 @@ namespace Beehive
 
     }
 
-    public abstract class Bee
+    interface Iworker
+    {
+        string Job { get; }
+
+        void WorkTheNextShift();
+
+    }
+
+    public abstract class Bee : Iworker
     {
         public abstract float CostPerShift { get; }
-
         public string Job { get; private set; }
         public Bee(string job)
         {
@@ -80,14 +88,16 @@ namespace Beehive
         protected abstract void DoJob();
     }
 
-    public class Queen : Bee
+    public class Queen : Bee, INotifyPropertyChanged
     {
-        private Bee[] workers = new Bee[0];
+        private Iworker[] workers = new Iworker[0];
         private float eggs = 0;
         private float unassignedWorker = 3;
         public float UnassignedWorkers => unassignedWorker;
         private const float EGGS_PER_SHIFT = 0.45f;
         public const float HONEY_PER_UNASSIGNED_WORKER = 0.5f;
+
+        public event PropertyChangedEventHandler PropertyChanged;
 
         public string StatusReport { get; private set; }
         public Queen() : base("Queen")
@@ -101,7 +111,7 @@ namespace Beehive
             get { return 2.15f; }
         }
 
-        private void AddWorker(Bee worker)
+        private void AddWorker(Iworker worker)
         {
             if(unassignedWorker >= 1)
             {
@@ -159,18 +169,24 @@ namespace Beehive
                            $"\nEgg count: {eggs:0.0}\nUnassigned workers: {unassignedWorker:0.0}\n" +
                            $"{WorkerStatus("Nectar Collector")}\n{WorkerStatus("Honey Manufacturer")}" +
                            $"\n{WorkerStatus("Egg Care")}\nTOTAL WORKERS: {workers.Length}";
+            OnPropertyChanged("StatusReport");
         }
 
         private string WorkerStatus(string job)
         {
             int count = 0;
-            foreach (Bee worker in workers)
+            foreach (Iworker worker in workers)
             {
                 if (worker.Job == job) count++;
             }
             string s = "s";
             if (count == 1) s = "";
             return $"{count} {job} bee{s}";
+        }
+
+        protected void OnPropertyChanged(string name)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
         }
     }
 
