@@ -200,7 +200,7 @@ namespace Beehive
 
         public override float CostPerShift
         {
-            get { return 1.95f; }
+            get => 1.95f;
         }
 
         protected override void DoJob()
